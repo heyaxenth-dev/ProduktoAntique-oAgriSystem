@@ -12,49 +12,84 @@
     <section class="section dashboard">
         <!-- Top Stats Cards -->
         <div class="row">
-            <!-- Average Yield -->
+            <!-- Average Yield Card -->
             <div class="col-xxl-3 col-md-6">
                 <div class="card info-card sales-card">
                     <div class="card-body">
                         <h5 class="card-title">Average Yield</h5>
-                        <h2>4,250 kg/ha</h2>
-                        <span class="text-success small">↑ 8.5% from last season</span>
+                        <div class="d-flex align-items-center">
+                            <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="bi bi-bar-chart-line"></i>
+                            </div>
+                            <div class="ps-3">
+                                <h6>4,250 kg/ha</h6>
+                                <span class="text-success small fw-bold">↑ 8.5%</span>
+                                <span class="text-muted small">from last season</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- End Average Yield Card -->
 
-            <!-- Production Growth -->
+            <!-- Production Growth Card -->
             <div class="col-xxl-3 col-md-6">
-                <div class="card info-card">
+                <div class="card info-card revenue-card">
                     <div class="card-body">
                         <h5 class="card-title">Production Growth</h5>
-                        <h2>12.3%</h2>
-                        <span class="text-success small">↑ Compared to last year</span>
+                        <div class="d-flex align-items-center">
+                            <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                            <div class="ps-3">
+                                <h6>12.3%</h6>
+                                <span class="text-success small fw-bold">↑</span>
+                                <span class="text-muted small">Compared to last year</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- End Production Growth Card -->
 
-            <!-- Top Performing Crop -->
+            <!-- Top Performing Crop Card -->
             <div class="col-xxl-3 col-md-6">
-                <div class="card info-card">
+                <div class="card info-card customers-card">
                     <div class="card-body">
                         <h5 class="card-title">Top Performing Crop</h5>
-                        <h2>Rice</h2>
-                        <span class="text-muted small">35% of total production</span>
+                        <div class="d-flex align-items-center">
+                            <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <div class="ps-3">
+                                <h6>Rice</h6>
+                                <span class="text-muted small">35% of total production</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- End Top Performing Crop Card -->
 
-            <!-- Efficiency Score -->
+            <!-- Efficiency Score Card -->
             <div class="col-xxl-3 col-md-6">
-                <div class="card info-card">
+                <div class="card info-card sales-card">
                     <div class="card-body">
                         <h5 class="card-title">Efficiency Score</h5>
-                        <h2>87%</h2>
-                        <span class="text-success small">↑ 5% improvement</span>
+                        <div class="d-flex align-items-center">
+                            <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                                <i class="bi bi-speedometer2"></i>
+                            </div>
+                            <div class="ps-3">
+                                <h6>87%</h6>
+                                <span class="text-success small fw-bold">↑ 5%</span>
+                                <span class="text-muted small">improvement</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- End Efficiency Score Card -->
         </div>
         <!-- End Top Stats Cards -->
 
@@ -93,14 +128,10 @@
                     <div class="card-body">
                         <h5 class="card-title">Key Insights</h5>
                         <ul class="list-unstyled">
-                            <li>✅ <strong>Rice Production Leading:</strong> Rice continues to be the dominant crop with
-                                35% of production.</li>
-                            <li>🌽 <strong>Corn Shows Strong Growth:</strong> Corn production increased by 15% compared
-                                to the previous season.</li>
-                            <li>📊 <strong>Regional Performance:</strong> Hamtic region shows the highest yield
-                                performance.</li>
-                            <li>📅 <strong>Seasonal Trends:</strong> Production peaks observed during dry season
-                                (March–May).</li>
+                            <li>✅ <strong>Rice Production Leading:</strong> Rice dominates with 35% of production.</li>
+                            <li>🌽 <strong>Corn Growth:</strong> Corn production increased by 15% vs last season.</li>
+                            <li>📊 <strong>Regional Performance:</strong> Hamtic region has the highest yield.</li>
+                            <li>📅 <strong>Seasonal Trends:</strong> Peaks during dry season (Mar–May).</li>
                         </ul>
                     </div>
                 </div>
@@ -110,7 +141,7 @@
         <!-- Charts Scripts -->
         <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // Line Chart (Production Trends)
+            // Line Chart
             echarts.init(document.querySelector("#lineChart")).setOption({
                 tooltip: {
                     trigger: 'axis'
@@ -143,7 +174,7 @@
                 ]
             });
 
-            // Pie Chart (Crop Distribution)
+            // Pie Chart
             echarts.init(document.querySelector("#pieChart")).setOption({
                 tooltip: {
                     trigger: 'item'
@@ -180,7 +211,7 @@
                 }]
             });
 
-            // Bar Chart (Regional Yield Comparison)
+            // Bar Chart
             echarts.init(document.querySelector("#barChart")).setOption({
                 tooltip: {
                     trigger: 'axis'

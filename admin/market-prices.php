@@ -3,128 +3,129 @@
 ?>
 
 <main id="main" class="main">
-    <div class="pagetitle mb-4">
-        <h1 class="fw-bold">Data Entry</h1>
-        <p>Add new agricultural data and crop information</p>
-    </div>
-    <!-- End Page Title -->
+    <section class="section dashboard">
+        <div class="container my-4">
+            <!-- Page Title -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold">Market Prices</h2>
+                    <p class="text-muted mb-0">Real-time agricultural commodity prices across Antique markets</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <select class="form-select form-select-sm">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                        <option>Last 6 months</option>
+                    </select>
+                    <button class="btn btn-success btn-sm">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                </div>
+            </div>
 
-    <section class="section">
-        <!-- New Crop Data Entry -->
-        <div class="card p-3">
-            <div class="card-body">
-                <h5 class="card-title"><span class="text-success"><i class="bi bi-plus"></i></span>New Crop Data Entry
-                </h5>
+            <!-- Market Prices Cards -->
+            <div class="row g-3">
 
-                <!-- New Data Entry Form -->
-                <form class="row g-3" id="farmerForm" method="POST" action="code.php">
-                    <div class="col-md-6">
-                        <label for="FarmersName" class="form-label">Farmer's Name</label>
-                        <input type="text" class="form-control" id="FarmersName" name="farmers_name"
-                            placeholder="Enter Farmer's Name">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
+                <!-- Example Card -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="fw-bold">Rice</h5>
+                                <span class="text-success small fw-bold">+5.3%</span>
+                            </div>
+                            <h3 class="fw-bold text-dark">₱45.50</h3>
+                            <p class="text-muted mb-1">Previous Price: ₱43.20</p>
+                            <small class="text-muted">per kg · San Jose Public Market</small><br>
+                            <small class="text-muted">Updated 2 hours ago</small>
+                        </div>
                     </div>
+                </div>
 
-                    <div class="col-md-6">
-                        <label for="Location" class="form-label">Location</label>
-                        <input type="text" class="form-control" id="Location" name="location"
-                            placeholder="Barangay, Municipality">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
+                <!-- Repeat for Corn -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="fw-bold">Corn</h5>
+                                <span class="text-danger small fw-bold">-4.5%</span>
+                            </div>
+                            <h3 class="fw-bold text-dark">₱28.75</h3>
+                            <p class="text-muted mb-1">Previous Price: ₱30.10</p>
+                            <small class="text-muted">per kg · Hamtic Central Market</small><br>
+                            <small class="text-muted">Updated 3 hours ago</small>
+                        </div>
                     </div>
+                </div>
 
-                    <div class="col-md-4">
-                        <label for="cropType" class="form-label">Crop Type</label>
-                        <select name="crop_type" id="cropType" class="form-select">
-                            <option value="" selected disabled>Select Crop Type</option>
-                            <option value="rice">Rice</option>
-                            <option value="corn">Corn</option>
-                            <option value="vegetables">Vegetables</option>
-                            <option value="fruits">Fruits</option>
-                        </select>
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="cropVariety" class="form-label">Crop Variety</label>
-                        <input type="text" class="form-control" id="cropVariety" name="crop_variety"
-                            placeholder="Enter Crop Variety">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label for="area" class="form-label">Area (Hectares)</label>
-                        <input type="text" class="form-control" id="area" name="area" placeholder="0.00">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="plantingDate" class="form-label">Planting Date</label>
-                        <input type="date" class="form-control" id="plantingDate" name="planting_date">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="harvestDate" class="form-label">Expected Harvest Date</label>
-                        <input type="date" class="form-control" id="harvestDate" name="harvest_date">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="yieldEstimate" class="form-label">Yield Estimate (tons)</label>
-                        <input type="number" class="form-control" id="yieldEstimate" name="yield_estimate"
-                            placeholder="0">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="soilType" class="form-label">Soil Type</label>
-                        <select name="soil_type" id="soilType" class="form-select">
-                            <option value="" selected disabled>Select soil type</option>
-                            <option value="good">Good</option>
-                            <option value="average">Average</option>
-                            <option value="poor">Poor</option>
-                        </select>
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="irrigatioType" class="form-label">Irrigation Type</label>
-                        <select name="irrigation_type" id="irrigatioType" class="form-select">
-                            <option value="" selected disabled>Select Irrigation Type</option>
-                            <option value="rainfed">Rainfed</option>
-                            <option value="surface">Surface</option>
-                            <option value="drip">Drip</option>
-                            <option value="sprinkler">Sprinkler</option>
-                        </select>
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="fertilizerUsed" class="form-label">Fertilizer Used</label>
-                        <input type="text" class="form-control" id="fertilizerUsed" name="fertilizer_used"
-                            placeholder="Type of Fertilizer">
-                        <small class="text-danger error-message" style="display:none;">This field is required</small>
-                    </div>
-
-                    <div class="text-end">
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                        <button type="reset" class="btn btn-secondary">Reset</button>
-                    </div>
-                </form>
-
-                <!-- End New Data Entry Form -->
-
-                <!-- This will show the response message -->
-                <div id="formMessage" style="margin-top: 10px;"></div>
+                <!-- Repeat other cards: Coconut, Sugarcane, Banana, Vegetables -->
+                <!-- You can loop these from database if needed -->
 
             </div>
-        </div><!-- End New Crop Data Entry -->
+
+            <!-- Price Alerts -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Price Alerts</h5>
+
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-success me-2"><i class="bi bi-arrow-up"></i></span>
+                        <div>
+                            <strong>Rice</strong> - Price increased by 5% in the last 24 hours
+                        </div>
+                        <small class="ms-auto text-muted">2 hours ago</small>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger me-2"><i class="bi bi-arrow-down"></i></span>
+                        <div>
+                            <strong>Banana</strong> - Significant price drop detected (9%)
+                        </div>
+                        <small class="ms-auto text-muted">3 hours ago</small>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <span class="badge bg-primary me-2"><i class="bi bi-graph-down"></i></span>
+                        <div>
+                            <strong>Vegetables</strong> - Price reached target threshold of ₱55/kg
+                        </div>
+                        <small class="ms-auto text-muted">1 hour ago</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Market Summary & Quick Actions -->
+            <div class="row mt-4 g-3">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3">Market Summary</h5>
+                            <p class="mb-1">Total Markets Tracked <span class="fw-bold float-end">12</span></p>
+                            <p class="mb-1">Price Updates Today <span class="fw-bold float-end">47</span></p>
+                            <p class="mb-1">Average Price Change <span
+                                    class="fw-bold float-end text-success">+2.1%</span></p>
+                            <p class="mb-0">Most Active Market <span class="fw-bold float-end">San Jose Public
+                                    Market</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="fw-bold mb-3">Quick Actions</h5>
+                            <button class="btn btn-success w-100 mb-2">Set Price Alert</button>
+                            <button class="btn btn-primary w-100 mb-2">Update Market Price</button>
+                            <button class="btn btn-danger w-100 mb-2">Export Price Report</button>
+                            <button class="btn btn-warning w-100">View Price History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </section>
 </main>
-<!-- End #main -->
 
 <?php 
-  // Include the footer from the admin dashboard
-  // This will ensure that the footer is consistent with the admin theme
-include '../admin/includes/footer.php';
+  include '../admin/includes/footer.php';
 ?>

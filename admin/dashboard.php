@@ -38,8 +38,8 @@
                                 <i class="bi bi-people"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>1,247</h6>
-                                <span class="text-success small pt-1 fw-bold">12%</span>
+                                <h6 id="totalFarmers">0</h6>
+                                <span class="text-success small pt-1 fw-bold" id="farmersChange">0%</span>
                                 <span class="text-muted small pt-2 ps-1">increase</span>
                             </div>
                         </div>
@@ -74,8 +74,8 @@
                                 <i class="bi bi-flower1"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>23</h6>
-                                <span class="text-success small pt-1 fw-bold">+3</span>
+                                <h6 id="activeCrops">0</h6>
+                                <span class="text-success small pt-1 fw-bold" id="cropsChange">+0</span>
                                 <span class="text-muted small pt-2 ps-1">from last month</span>
                             </div>
                         </div>
@@ -110,8 +110,8 @@
                                 <i class="bi bi-graph-up"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>5,891</h6>
-                                <span class="text-success small pt-1 fw-bold">8.2%</span>
+                                <h6 id="marketRecords">0</h6>
+                                <span class="text-success small pt-1 fw-bold" id="marketChange">0%</span>
                                 <span class="text-muted small pt-2 ps-1">increase</span>
                             </div>
                         </div>
@@ -146,8 +146,8 @@
                                 <i class="bi bi-bar-chart"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>12,456</h6>
-                                <span class="text-success small pt-1 fw-bold">15%</span>
+                                <h6 id="dataEntries">0</h6>
+                                <span class="text-success small pt-1 fw-bold" id="entriesChange">0%</span>
                                 <span class="text-muted small pt-2 ps-1">increase</span>
                             </div>
                         </div>
@@ -174,20 +174,55 @@
 
                                 <script>
                                 document.addEventListener("DOMContentLoaded", () => {
-                                    echarts.init(document.querySelector("#barChart")).setOption({
-                                        xAxis: {
-                                            type: 'category',
-                                            data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                                        },
-                                        yAxis: {
-                                            type: 'value'
-                                        },
-                                        series: [{
-                                            data: [120, 200, 150, 80, 70, 110, 130],
-                                            type: 'bar'
-                                        }]
-                                    });
+                                    // Load chart data from backend
+                                    loadChartData();
                                 });
+
+                                function loadChartData() {
+                                    fetch('dashboard-data.php')
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.status === 'success') {
+                                                const cropData = data.data.crop_production;
+                                                const cropTypes = cropData.map(item => item.crop_type);
+                                                const cropCounts = cropData.map(item => item.count);
+
+                                                echarts.init(document.querySelector("#barChart")).setOption({
+                                                    title: {
+                                                        text: 'Crop Production Distribution',
+                                                        left: 'center'
+                                                    },
+                                                    tooltip: {
+                                                        trigger: 'axis',
+                                                        axisPointer: {
+                                                            type: 'shadow'
+                                                        }
+                                                    },
+                                                    xAxis: {
+                                                        type: 'category',
+                                                        data: cropTypes,
+                                                        axisLabel: {
+                                                            rotate: 45
+                                                        }
+                                                    },
+                                                    yAxis: {
+                                                        type: 'value',
+                                                        name: 'Number of Farms'
+                                                    },
+                                                    series: [{
+                                                        data: cropCounts,
+                                                        type: 'bar',
+                                                        itemStyle: {
+                                                            color: '#28a745'
+                                                        }
+                                                    }]
+                                                });
+                                            }
+                                        })
+                                        .catch(error => {
+                                            console.error('Error loading chart data:', error);
+                                        });
+                                }
                                 </script>
                                 <!-- End Crop Production Overview -->
 
@@ -205,56 +240,11 @@
                                     <a href="#" class="text-success small">View All</a>
                                 </div>
 
-                                <ul class="list-group list-group-flush">
-                                    <li class="list-group-item d-flex justify-content-between align-items-start">
-                                        <div class="d-flex align-items-center">
-                                            <div class="me-3 text-primary fs-4"><i class="bi bi-person-circle"></i>
-                                            </div>
-                                            <div>
-                                                <div class="fw-bold">Juan Dela Cruz</div>
-                                                <small class="text-muted">Added rice harvest data<br>Barangay San
-                                                    Jose</small>
-                                            </div>
+                                <ul class="list-group list-group-flush" id="recentActivityList">
+                                    <li class="list-group-item d-flex justify-content-center align-items-center">
+                                        <div class="spinner-border text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
                                         </div>
-                                        <small class="text-muted">2 hours ago</small>
-                                    </li>
-
-                                    <li class="list-group-item d-flex justify-content-between align-items-start">
-                                        <div class="d-flex align-items-center">
-                                            <div class="me-3 text-success fs-4"><i class="bi bi-gear-fill"></i></div>
-                                            <div>
-                                                <div class="fw-bold">System</div>
-                                                <small class="text-muted">Market prices updated<br>Regional
-                                                    Market</small>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted">4 hours ago</small>
-                                    </li>
-
-                                    <li class="list-group-item d-flex justify-content-between align-items-start">
-                                        <div class="d-flex align-items-center">
-                                            <div class="me-3 text-warning fs-4"><i
-                                                    class="bi bi-exclamation-triangle-fill"></i></div>
-                                            <div>
-                                                <div class="fw-bold">Weather Service</div>
-                                                <small class="text-muted">Heavy rain alert
-                                                    issued<br>Province-wide</small>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted">6 hours ago</small>
-                                    </li>
-
-                                    <li class="list-group-item d-flex justify-content-between align-items-start">
-                                        <div class="d-flex align-items-center">
-                                            <div class="me-3 text-primary fs-4"><i class="bi bi-person-circle"></i>
-                                            </div>
-                                            <div>
-                                                <div class="fw-bold">Maria Santos</div>
-                                                <small class="text-muted">Updated corn production data<br>Barangay
-                                                    Poblacion</small>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted">8 hours ago</small>
                                     </li>
                                 </ul>
                             </div>
@@ -310,10 +300,10 @@
                     <div class="card-body">
                         <h5 class="card-title">Quick Actions</h5>
                         <div class="d-flex flex-column">
-                            <button class="btn btn-success mb-2" type="button">
+                            <a href="data-entry.php" class="btn btn-success mb-2">
                                 <i class="bi bi-plus"></i> Add New Farmer Crop Data
-                            </button>
-                            <button class="btn btn-secondary mb-2" type="button">
+                            </a>
+                            <button class="btn btn-secondary mb-2" type="button" onclick="openMarketPriceModal()">
                                 <i class="bi bi-pencil-square"></i> Update Market Prices
                             </button>
                             <button class="btn btn-primary mb-2" type="button">
@@ -329,6 +319,124 @@
     </section>
 </main>
 <!-- End #main -->
+
+<!-- Include Market Price Modal -->
+<?php include 'market-price-modal.php'; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load dashboard data
+    loadDashboardData();
+});
+
+function loadDashboardData() {
+    fetch('dashboard-data.php')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Update dashboard cards
+                document.getElementById('totalFarmers').textContent = data.data.total_farmers;
+                document.getElementById('activeCrops').textContent = data.data.active_crops;
+                document.getElementById('marketRecords').textContent = data.data.market_records;
+                document.getElementById('dataEntries').textContent = data.data.data_entries;
+
+                // Update percentage changes
+                document.getElementById('farmersChange').textContent = data.data.farmers_change + '%';
+                document.getElementById('cropsChange').textContent = '+' + data.data.crops_change;
+                document.getElementById('marketChange').textContent = data.data.market_change + '%';
+                document.getElementById('entriesChange').textContent = data.data.entries_change + '%';
+
+                // Update recent activity
+                updateRecentActivity(data.data.recent_activity);
+
+                // Reload chart data
+                loadChartData();
+            } else {
+                console.error('Error loading dashboard data:', data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading dashboard data:', error);
+        });
+}
+
+function updateRecentActivity(activities) {
+    const activityList = document.getElementById('recentActivityList');
+
+    if (activities.length === 0) {
+        activityList.innerHTML = '<li class="list-group-item text-center text-muted">No recent activity</li>';
+        return;
+    }
+
+    activityList.innerHTML = activities.map(activity => {
+        const timeAgo = getTimeAgo(activity.created_at);
+        const iconClass = getActivityIcon(activity.action);
+        const iconColor = getActivityColor(activity.action);
+
+        return `
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div class="d-flex align-items-center">
+                    <div class="me-3 ${iconColor} fs-4"><i class="${iconClass}"></i></div>
+                    <div>
+                        <div class="fw-bold">${activity.name || 'System'}</div>
+                        <small class="text-muted">${activity.action}</small>
+                    </div>
+                </div>
+                <small class="text-muted">${timeAgo}</small>
+            </li>
+        `;
+    }).join('');
+}
+
+function getActivityIcon(action) {
+    if (action.includes('farm') || action.includes('crop')) {
+        return 'bi bi-person-circle';
+    } else if (action.includes('market') || action.includes('price')) {
+        return 'bi bi-graph-up';
+    } else if (action.includes('weather') || action.includes('alert')) {
+        return 'bi bi-exclamation-triangle-fill';
+    } else {
+        return 'bi bi-gear-fill';
+    }
+}
+
+function getActivityColor(action) {
+    if (action.includes('farm') || action.includes('crop')) {
+        return 'text-primary';
+    } else if (action.includes('market') || action.includes('price')) {
+        return 'text-success';
+    } else if (action.includes('weather') || action.includes('alert')) {
+        return 'text-warning';
+    } else {
+        return 'text-info';
+    }
+}
+
+function getTimeAgo(dateString) {
+    const now = new Date();
+    const date = new Date(dateString);
+    const diffInSeconds = Math.floor((now - date) / 1000);
+
+    if (diffInSeconds < 60) {
+        return 'Just now';
+    } else if (diffInSeconds < 3600) {
+        const minutes = Math.floor(diffInSeconds / 60);
+        return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+    } else if (diffInSeconds < 86400) {
+        const hours = Math.floor(diffInSeconds / 3600);
+        return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+    } else {
+        const days = Math.floor(diffInSeconds / 86400);
+        return `${days} day${days > 1 ? 's' : ''} ago`;
+    }
+}
+
+// Function to open market price modal (defined in market-price-modal.php)
+function openMarketPriceModal() {
+    const modal = new bootstrap.Modal(document.getElementById('marketPriceModal'));
+    modal.show();
+}
+</script>
 
 <?php 
   // Include the footer from the admin dashboard

@@ -260,36 +260,30 @@
                 <!-- Weather Conditions -->
                 <div class="card text-center p-4">
                     <div>
-                        <div class="weather-icon">☁️</div>
-                        <div class="temp">28°C</div>
-                        <div class="weather-info">Partly Cloudy<br><small>Antique, Philippines</small></div>
+                        <div class="weather-icon" id="weatherIcon">☁️</div>
+                        <div class="temp" id="weatherTemp">--</div>
+                        <div class="weather-info" id="weatherInfo">Loading...<br><small>Antique, Philippines</small>
+                        </div>
                     </div>
 
                     <div class="details">
                         <div>
-                            💧<br>Humidity<br><strong>75%</strong>
+                            💧<br>Humidity<br><strong id="weatherHumidity">--</strong>
                         </div>
                         <div>
-                            🌬️<br>Wind<br><strong>12 km/h</strong>
+                            🌬️<br>Wind<br><strong id="weatherWind">--</strong>
                         </div>
                         <div>
-                            🌧️<br>Rainfall<br><strong>2.5 mm</strong>
+                            🌧️<br>Rainfall<br><strong id="weatherRain">--</strong>
                         </div>
                     </div>
 
                     <div class="forecast">
                         <strong>4-Day Forecast</strong>
-                        <div class="forecast-item">
-                            <span>Today</span> <span>☁️ 30° 24°</span>
-                        </div>
-                        <div class="forecast-item">
-                            <span>Tomorrow</span> <span>🌧️ 27° 22°</span>
-                        </div>
-                        <div class="forecast-item">
-                            <span>Wed</span> <span>☀️ 32° 25°</span>
-                        </div>
-                        <div class="forecast-item">
-                            <span>Thu</span> <span>☁️ 29° 23°</span>
+                        <div id="weatherForecast">
+                            <div class="forecast-item">
+                                <span>Loading</span> <span>…</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -327,6 +321,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Load dashboard data
     loadDashboardData();
+    // Load weather data
+    loadWeather();
 });
 
 function loadDashboardData() {
@@ -429,6 +425,45 @@ function getTimeAgo(dateString) {
         const days = Math.floor(diffInSeconds / 86400);
         return `${days} day${days > 1 ? 's' : ''} ago`;
     }
+}
+
+function loadWeather() {
+    fetch('weather.php')
+        .then(r => r.json())
+        .then(res => {
+            if (res.status !== 'success') return;
+            const d = res.data;
+            document.getElementById('weatherIcon').textContent = d.current.icon;
+            const tempC = d.current.temperature_c != null ? Math.round(d.current.temperature_c) + '°C' : '--';
+            document.getElementById('weatherTemp').textContent = tempC;
+            document.getElementById('weatherInfo').innerHTML = 'Current conditions<br><small>' + d.location +
+                '</small>';
+            document.getElementById('weatherHumidity').textContent = (d.current.humidity != null ? d.current
+                .humidity + '%' : '--');
+            document.getElementById('weatherWind').textContent = (d.current.wind_kmh != null ? d.current.wind_kmh +
+                ' km/h' : '--');
+            document.getElementById('weatherRain').textContent = (d.current.precip_mm != null ? d.current
+                .precip_mm + ' mm' : '--');
+
+            const container = document.getElementById('weatherForecast');
+            const formatter = new Intl.DateTimeFormat(undefined, {
+                weekday: 'short'
+            });
+            container.innerHTML = (d.forecast || []).map((f, idx) => {
+                const date = new Date(f.date);
+                const label = idx === 0 ? 'Today' : (idx === 1 ? 'Tomorrow' : formatter.format(date));
+                const tmax = f.tmax != null ? Math.round(f.tmax) + '°' : '--';
+                const tmin = f.tmin != null ? Math.round(f.tmin) + '°' : '--';
+                return `
+                    <div class="forecast-item">
+                        <span>${label}</span> <span>${f.icon} ${tmax} ${tmin}</span>
+                    </div>
+                `;
+            }).join('');
+        })
+        .catch(err => {
+            console.error('Weather load failed', err);
+        });
 }
 
 // Function to open market price modal (defined in market-price-modal.php)

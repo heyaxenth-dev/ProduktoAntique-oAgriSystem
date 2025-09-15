@@ -1,5 +1,6 @@
 <?php 
   include '../admin/includes/header.php';
+  include '../config/conn.php';
 ?>
 
 <main id="main" class="main">
@@ -25,108 +26,59 @@
 
         <!-- Market Prices Cards -->
         <div class="row g-3">
+            <?php
+// Fetch market prices from DB
+$prices_sql = "SELECT commodity, unit, current_price, previous_price, market_location, updated_at FROM market_prices ORDER BY updated_at DESC";
+$prices_res = $conn->query($prices_sql);
+if ($prices_res && $prices_res->num_rows > 0) {
+    while ($row = $prices_res->fetch_assoc()) {
+        $commodity = htmlspecialchars($row['commodity'] ?? '');
+        $unit = htmlspecialchars($row['unit'] ?? '');
+        $current = (float)($row['current_price'] ?? 0);
+        $previous = (float)($row['previous_price'] ?? 0);
+        $location = htmlspecialchars($row['market_location'] ?? '');
+        $updated_at = $row['updated_at'] ?? null;
 
-            <!-- Rice Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Rice</h5>
-                            <span class="text-success small fw-bold"><i class="bi bi-arrow-up"></i> +5.3%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱45.50</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱43.20</p>
-                        <small class="text-muted">per kg · San Jose Public Market</small><br>
-                        <small class="text-muted">Updated 2 hours ago</small>
-                    </div>
-                </div>
-            </div>
+        $change = ($previous > 0) ? (($current - $previous) / $previous) * 100 : 0;
+        $is_up = $change >= 0;
+        $badge_class = $is_up ? 'text-success' : 'text-danger';
+        $arrow_icon = $is_up ? 'bi-arrow-up' : 'bi-arrow-down';
 
-            <!-- Corn Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Corn</h5>
-                            <span class="text-danger small fw-bold"><i class="bi bi-arrow-down"></i> -4.5%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱28.75</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱30.10</p>
-                        <small class="text-muted">per kg · Hamtic Central Market</small><br>
-                        <small class="text-muted">Updated 3 hours ago</small>
-                    </div>
-                </div>
-            </div>
+        // time ago
+        $timeago = 'Updated recently';
+        if ($updated_at) {
+            $ts = strtotime($updated_at);
+            $diff = time() - $ts;
+            if ($diff < 3600) { $mins = floor($diff/60); $timeago = ($mins>0? $mins.' minutes ago' : 'Just now'); }
+            elseif ($diff < 86400) { $hrs = floor($diff/3600); $timeago = $hrs.' hours ago'; }
+            else { $days = floor($diff/86400); $timeago = $days.' days ago'; }
+        }
 
-            <!-- Coconut Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Coconut</h5>
-                            <span class="text-success small fw-bold"><i class="bi bi-arrow-up"></i> +3%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱15.25</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱14.80</p>
-                        <small class="text-muted">per piece · Sibalom Market</small><br>
-                        <small class="text-muted">Updated 1 hour ago</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sugarcane Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Sugarcane</h5>
-                            <span class="text-success small fw-bold"><i class="bi bi-arrow-up"></i> +5.9%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱1,250.00</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱1,180.00</p>
-                        <small class="text-muted">per ton · Regional Trading Post</small><br>
-                        <small class="text-muted">Updated 4 hours ago</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Banana Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Banana</h5>
-                            <span class="text-danger small fw-bold"><i class="bi bi-arrow-down"></i> -9.1%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱35.00</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱38.50</p>
-                        <small class="text-muted">per kg · Culasi Market</small><br>
-                        <small class="text-muted">Updated 2 hours ago</small>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Vegetables Card -->
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="fw-bold">Vegetables (Mixed)</h5>
-                            <span class="text-success small fw-bold"><i class="bi bi-arrow-up"></i> +6.7%</span>
-                        </div>
-                        <h3 class="fw-bold text-dark">₱55.80</h3>
-                        <p class="text-muted mb-1">Previous Price: ₱52.30</p>
-                        <small class="text-muted">per kg · Tobias Fornier Market</small><br>
-                        <small class="text-muted">Updated 1 hour ago</small>
-                    </div>
-                </div>
-            </div>
-
+        echo "\t\t\t<div class=\"col-md-4\">\n";
+        echo "\t\t\t\t<div class=\"card\">\n";
+        echo "\t\t\t\t\t<div class=\"card-body p-3\">\n"; // padding fix
+        echo "\t\t\t\t\t\t<div class=\"d-flex justify-content-between align-items-start\">\n";
+        echo "\t\t\t\t\t\t\t<h5 class=\"fw-bold\">{$commodity}</h5>\n";
+        echo "\t\t\t\t\t\t\t<span class=\"{$badge_class} small fw-bold\"><i class=\"bi {$arrow_icon}\"></i> ".number_format(abs($change),1)."%</span>\n";
+        echo "\t\t\t\t\t\t</div>\n";
+        echo "\t\t\t\t\t\t<h3 class=\"fw-bold text-dark\">₱".number_format($current,2)."</h3>\n";
+        echo "\t\t\t\t\t\t<p class=\"text-muted mb-1\">Previous Price: ₱".number_format($previous,2)."</p>\n";
+        $unit_disp = $unit ? " per {$unit}" : '';
+        echo "\t\t\t\t\t\t<small class=\"text-muted\">{$unit_disp} · {$location}</small><br>\n";
+        echo "\t\t\t\t\t\t<small class=\"text-muted\">Updated {$timeago}</small>\n";
+        echo "\t\t\t\t\t</div>\n";
+        echo "\t\t\t\t</div>\n";
+        echo "\t\t\t</div>\n";
+    }
+} else {
+    echo "\t\t\t<div class=\"col-12\"><div class=\"alert alert-info\">No market prices found.</div></div>\n";
+}
+?>
         </div>
 
         <!-- Price Alerts -->
         <div class="card mt-4">
-            <div class="card-body">
+            <div class="card-body p-3">
                 <h5 class="fw-bold mb-3">Price Alerts</h5>
 
                 <div class="d-flex align-items-center mb-3 p-2 border rounded">
@@ -159,7 +111,7 @@
         <div class="row mt-4 g-3">
             <div class="col-md-6">
                 <div class="card">
-                    <div class="card-body">
+                    <div class="card-body p-3">
                         <h5 class="fw-bold mb-3">Market Summary</h5>
                         <p class="mb-1">Total Markets Tracked <span class="fw-bold float-end">12</span></p>
                         <p class="mb-1">Price Updates Today <span class="fw-bold float-end">47</span></p>
@@ -172,10 +124,12 @@
             </div>
             <div class="col-md-6">
                 <div class="card">
-                    <div class="card-body">
+                    <div class="card-body p-3">
                         <h5 class="fw-bold mb-3">Quick Actions</h5>
-                        <button class="btn btn-success w-100 mb-2">Set Price Alert</button>
-                        <button class="btn btn-primary w-100 mb-2">Update Market Price</button>
+                        <button class="btn btn-success w-100 mb-2" type="button" onclick="openMarketPriceModal()">Set
+                            Price Alert</button>
+                        <button class="btn btn-primary w-100 mb-2" type="button" onclick="openMarketPriceModal()">Update
+                            Market Price</button>
                         <button class="btn btn-info w-100 mb-2">Export Price Report</button>
                         <button class="btn btn-warning w-100">View Price History</button>
                     </div>
@@ -187,4 +141,6 @@
 
 <?php 
   include '../admin/includes/footer.php';
+  // Include market price modal used also on dashboard
+  include 'market-price-modal.php';
 ?>

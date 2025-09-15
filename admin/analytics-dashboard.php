@@ -22,9 +22,8 @@
                                 <i class="bi bi-bar-chart-line"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>4,250 kg/ha</h6>
-                                <span class="text-success small fw-bold">↑ 8.5%</span>
-                                <span class="text-muted small">from last season</span>
+                                <h6 id="avgYield">-- kg/ha</h6>
+                                <span class="text-muted small">Calculated from farm data</span>
                             </div>
                         </div>
                     </div>
@@ -42,8 +41,7 @@
                                 <i class="bi bi-graph-up-arrow"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>12.3%</h6>
-                                <span class="text-success small fw-bold">↑</span>
+                                <h6 id="prodGrowth">--%</h6>
                                 <span class="text-muted small">Compared to last year</span>
                             </div>
                         </div>
@@ -62,8 +60,8 @@
                                 <i class="bi bi-clock-history"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>Rice</h6>
-                                <span class="text-muted small">35% of total production</span>
+                                <h6 id="topCrop">--</h6>
+                                <span class="text-muted small" id="topCropShare">--% of total production</span>
                             </div>
                         </div>
                     </div>
@@ -81,9 +79,8 @@
                                 <i class="bi bi-speedometer2"></i>
                             </div>
                             <div class="ps-3">
-                                <h6>87%</h6>
-                                <span class="text-success small fw-bold">↑ 5%</span>
-                                <span class="text-muted small">improvement</span>
+                                <h6 id="efficiencyScore">--%</h6>
+                                <span class="text-muted small">Heuristic from yield per hectare</span>
                             </div>
                         </div>
                     </div>
@@ -141,103 +138,96 @@
         <!-- Charts Scripts -->
         <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // Line Chart
-            echarts.init(document.querySelector("#lineChart")).setOption({
-                tooltip: {
-                    trigger: 'axis'
-                },
-                legend: {
-                    data: ['Rice', 'Corn', 'Coconut']
-                },
-                xAxis: {
-                    type: 'category',
-                    data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']
-                },
-                yAxis: {
-                    type: 'value'
-                },
-                series: [{
-                        name: 'Rice',
-                        type: 'line',
-                        data: [4500, 4700, 4900, 5100, 5300, 5500]
-                    },
-                    {
-                        name: 'Corn',
-                        type: 'line',
-                        data: [3000, 3100, 3200, 3300, 3400, 3500]
-                    },
-                    {
-                        name: 'Coconut',
-                        type: 'line',
-                        data: [2000, 2000, 2100, 2200, 2300, 2400]
-                    }
-                ]
-            });
+            fetch('analytics-data.php')
+                .then(r => r.json())
+                .then(res => {
+                    if (res.status !== 'success') return;
+                    const d = res.data;
 
-            // Pie Chart
-            echarts.init(document.querySelector("#pieChart")).setOption({
-                tooltip: {
-                    trigger: 'item'
-                },
-                legend: {
-                    top: '5%',
-                    left: 'center'
-                },
-                series: [{
-                    name: 'Crop Share',
-                    type: 'pie',
-                    radius: ['40%', '70%'],
-                    data: [{
-                            value: 35,
-                            name: 'Rice'
-                        },
-                        {
-                            value: 25,
-                            name: 'Corn'
-                        },
-                        {
-                            value: 20,
-                            name: 'Coconut'
-                        },
-                        {
-                            value: 12,
-                            name: 'Sugarcane'
-                        },
-                        {
-                            value: 8,
-                            name: 'Others'
-                        }
-                    ]
-                }]
-            });
+                    // Stats cards
+                    document.getElementById('avgYield').textContent = (d.stats.average_yield_per_ha
+                        ?.toFixed ? d.stats.average_yield_per_ha.toFixed(2) : d.stats
+                        .average_yield_per_ha) + ' kg/ha';
+                    document.getElementById('prodGrowth').textContent = (d.stats.production_growth_pct ??
+                        '--') + '%';
+                    document.getElementById('topCrop').textContent = d.stats.top_crop ?? '--';
+                    document.getElementById('topCropShare').textContent = (d.stats.top_crop_share_pct ??
+                        '--') + '% of total production';
+                    document.getElementById('efficiencyScore').textContent = (d.stats.efficiency_score ??
+                        '--') + '%';
 
-            // Bar Chart
-            echarts.init(document.querySelector("#barChart")).setOption({
-                tooltip: {
-                    trigger: 'axis'
-                },
-                legend: {
-                    data: ['Current Season', 'Previous Season']
-                },
-                xAxis: {
-                    type: 'category',
-                    data: ['Hamtic', 'San Jose', 'Sibalom', 'Culasi', 'Tobias Fornier']
-                },
-                yAxis: {
-                    type: 'value'
-                },
-                series: [{
-                        name: 'Current Season',
-                        type: 'bar',
-                        data: [4800, 3500, 4000, 3700, 3600]
-                    },
-                    {
-                        name: 'Previous Season',
-                        type: 'bar',
-                        data: [4500, 3200, 3800, 3400, 3300]
-                    }
-                ]
-            });
+                    // Line chart: production trends
+                    const line = echarts.init(document.querySelector('#lineChart'));
+                    line.setOption({
+                        tooltip: {
+                            trigger: 'axis'
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: d.trends.map(t => t.month_lbl)
+                        },
+                        yAxis: {
+                            type: 'value'
+                        },
+                        series: [{
+                            name: 'Total Yield',
+                            type: 'line',
+                            data: d.trends.map(t => Number(t.total_yield || 0))
+                        }]
+                    });
+
+                    // Pie chart: crop distribution
+                    const pie = echarts.init(document.querySelector('#pieChart'));
+                    pie.setOption({
+                        tooltip: {
+                            trigger: 'item'
+                        },
+                        legend: {
+                            top: '5%',
+                            left: 'center'
+                        },
+                        series: [{
+                            name: 'Crop Share',
+                            type: 'pie',
+                            radius: ['40%', '70%'],
+                            data: d.distribution.map(x => ({
+                                name: x.crop_type,
+                                value: Number(x.total_yield || 0)
+                            }))
+                        }]
+                    });
+
+                    // Bar chart: regional comparison
+                    const bar = echarts.init(document.querySelector('#barChart'));
+                    const regions = d.regional.map(r => r.region || 'Unknown');
+                    bar.setOption({
+                        tooltip: {
+                            trigger: 'axis'
+                        },
+                        legend: {
+                            data: ['Current Season', 'Previous Season']
+                        },
+                        xAxis: {
+                            type: 'category',
+                            data: regions
+                        },
+                        yAxis: {
+                            type: 'value'
+                        },
+                        series: [{
+                                name: 'Current Season',
+                                type: 'bar',
+                                data: d.regional.map(r => Number(r.current_season || 0))
+                            },
+                            {
+                                name: 'Previous Season',
+                                type: 'bar',
+                                data: d.regional.map(r => Number(r.previous_season || 0))
+                            }
+                        ]
+                    });
+                })
+                .catch(err => console.error('Analytics load failed', err));
         });
         </script>
     </section>

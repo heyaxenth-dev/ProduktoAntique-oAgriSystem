@@ -100,7 +100,8 @@
                         <li>
                             <hr class="dropdown-divider">
                         </li>
-                        <li><a class="dropdown-item" href="logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                        <li><a class="dropdown-item" href=".././logout.php"><i class="bi bi-box-arrow-right"></i>
+                                Logout</a>
                         </li>
                     </ul>
                 </li>

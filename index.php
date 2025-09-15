@@ -1,3 +1,6 @@
+<?php 
+session_start();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -41,12 +44,14 @@
 
             <nav id="navmenu" class="navmenu">
                 <ul>
-                    <li><a href="login.php" class="text-success rounded-5">Log in</a></li>
+                    <li><a href="admin-login.php" class="text-success rounded-5">Log in</a></li>
                 </ul>
                 <i class="d-xl-none bi bi-person"></i>
             </nav>
         </div>
     </header>
+
+    <?php include 'alert.php'; ?>
 
     <main class="main">
         <!-- Hero Section -->
